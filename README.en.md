@@ -23,51 +23,37 @@ An **Antigravity-first, cross-harness** AI Agent web search router: defaults to 
 
 ---
 
-## ✨ Live Before-vs-After Showcase
+## ✨ Live Before-vs-After Comparison
 
-Open **[docs/comparison.html](docs/comparison.html)** directly in your browser (zero external dependencies, light/dark toggle, CN/EN filter tabs) to inspect real side-by-side results comparing **built-in `search_web` vs Tencent Yuanbao WSA vs Exa (`lite`) vs Linkup (`standard`) vs Tavily (`basic`)** on the same 2026 AI agent search API comparison query — including measured latencies (`624 ms` to `~10,000 ms`), direct URL quality, timestamps, and real-world quirks.
-
----
-
-## 🌐 All 10 Supported Providers Compared
-
-> Prices reflect publicly listed rates as of late 2026 (confirm current pricing in each console). **All providers are optional — leave any key blank and it is silently excluded from routing.**
-
-| Provider | Overview | Strengths | Limitations | Free Tier / Pricing | Requirements | Balance Tracking |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Linkup** | Structured AI search API built for compliance & provenance | ISO 27001 + SOC 2 Type II on all plans; failed calls unbilled; Zod/Pydantic JSON | `deep` mode is pricey ($50–55/1k); weaker CN ecosystem | **Topped up to $20/mo** (~4,000 standard); $5–$6/1k paid | No card, **work email required** | **Live REST API** |
-| **Exa** | Neural/semantic & research-paper search engine (Exa 3.0) | Best semantic/paper recall; token-efficient `highlights`; low latency | Weaker CN gov coverage; ZDR requires Growth tier | **$10/mo** (~2,500 Lite) + **$10 onboarding**; `lite` $4 / `auto` $7 / `deep` $12 | No card | **Local ledger** (`costDollars`) |
-| **Tavily** | Agent-native search with the broadest framework ecosystem | Turnkey LangChain/LlamaIndex integration; search/extract/crawl | Mid-pack multi-hop score; dynamic research credit burn | **1,000 credits/mo** (resets 1st); $8 PAYG / down to $5/1k | No card | **Live REST API** (`/usage`) |
-| **Tencent Yuanbao WSA** | Tencent's Chinese web + gov + WeChat ecosystem index | Authoritative CN primary/gov docs, exact dates & direct URLs | Verbose full body by default (mitigated via `open_summary` + `big5.` filter) | Promo free tier; ¥14/¥20/¥26 per 1k PAYG | Tencent Cloud account | Local monthly count |
-| **Parallel** *(optional)* | Self-indexed AI-native web intelligence API | **$1/1k Fast/Turbo** value leader; top short-fact & multi-hop scores | Heavy async tasks vary widely in price | **$1/1k** Turbo/Fast ($5/mo free credit) | Free credit requires card | Local monthly count |
-| **Firecrawl** *(optional)* | Dynamic scraping/crawling first, `/v2/search` second | Best JS rendering, PDF parsing & clean Markdown extraction | Pure search accuracy trails dedicated search engines | **1,000 credits/mo** free (2 credits/10 results); $16+/mo | No card | Local monthly count |
-| **Perplexity Search API** *(optional)* | Raw ranked web results API (no LLM synthesis overhead) | **Fastest median latency (~0.34s)**; top short-fact accuracy | Paid only | ~**$5/1k** | Paid account | Local monthly count |
-| **Brave Search API** *(optional)* | Independent privacy-focused web index | Zero dependency on Google/Bing; flat transparent pricing | Free trial generally requires card | **$5/1k** | Trial requires card | Local monthly count |
-| **Serper** *(optional)* | Low-cost Google SERP JSON API | Strongest multi-hop & regional Google ranking coverage | One-time signup credit (no monthly reset); snippets only | ~**$1/1k** | Email signup | Local monthly count |
-| **Bocha (博查)** *(optional)* | Domestic Chinese AI search + semantic reranker | Good CN summaries & structured cards | Exact pricing shown in console | Console pricing | CN account | Local monthly count |
-
-### Independent Public Benchmark Reference (Nov 2026 `dev.to/cloro`)
-
-| Provider | SimpleQA | FreshQA | FRAMES (Multi-hop) | Median Latency |
-| :--- | :---: | :---: | :---: | :---: |
-| **Parallel** | **97.8%** | 82.1% | 65.7% | 2.99 s |
-| **Perplexity Search API** | 97.5% | 84.1% | 62.9% | **0.34 s** |
-| **Exa** | 97.3% | 82.7% | 63.8% | 0.74 s |
-| **SerpApi / Google SERP (Serper ref.)** | 95.0% | **88.3%** | **78.2%** | 8.20 s |
-| **Brave Search API** | 93.0% | 84.6% | 53.9% | 1.21 s |
-| **Tavily** | 91.7% | 81.3% | 48.2% | 2.00 s |
-| **Firecrawl** | 91.7% | 79.9% | 43.4% | 0.93 s |
+View **[docs/COMPARISON.md](docs/COMPARISON.md)** directly on GitHub (native Markdown tables, Mermaid latency chart, and collapsible real results) comparing **built-in `search_web` vs Tencent Yuanbao WSA (`624 ms`) vs Exa (`lite`, `$0.004`) vs Linkup (`standard`, `$0.005`) vs Tavily (`basic`, `1 credit`)**.
 
 ---
 
-## 🎯 Recommended Stacks
+## 🌐 10 Supported Providers (Quick Overview)
 
-- **Zero-cost personal stack (start with the first 4)**: `Linkup` ($20/mo work email) + `Exa` ($10/mo) + `Tavily` (1,000 credits/mo) ≈ **7,500 free searches/mo**, plus `Tencent Yuanbao WSA` for Chinese primary sources.
-- **High-volume English agents**: Add **`Parallel`** ($1/1k) and keep **`Exa Lite`** ($4/1k) for semantic/paper retrieval.
-- **Multi-hop / Google ranking verification**: Add **`Serper`** (~$1/1k).
-- **Real-time low-latency interactive agents**: Add **`Perplexity Search API`** (~0.34s).
-- **Complex dynamic pages & PDFs**: Pair **any search provider → `Firecrawl` for Markdown extraction**.
-- **Chinese backup / reranking**: Add **`Bocha`**.
+> All providers are optional — **leave blank to auto-skip**. Full benchmarks and live outputs are in **[docs/COMPARISON.md](docs/COMPARISON.md)**; click-by-click signup links are in **[docs/SETUP_SOP.en.md](docs/SETUP_SOP.en.md)**.
+
+### Free-Tier Core (4 — Recommended Starting Set)
+
+| Provider | Free Allowance | Best For | Balance |
+| :--- | :--- | :--- | :--- |
+| **[Linkup](https://app.linkup.so/sign-up)** | **$20/mo** (work email, no card) | Structured JSON, compliance, official pricing | Live API |
+| **[Exa](https://dashboard.exa.ai/)** | **$10/mo + $10 bonus** (no card) | Papers, semantic search, token-light highlights | Local ledger |
+| **[Tavily](https://app.tavily.com/)** | **1,000 credits/mo** (no card) | Broadest agent ecosystem, solid fallback | Live API |
+| **[Tencent Yuanbao WSA](https://console.cloud.tencent.com/wsapi/index?tab=apikey)** | Promo free tier (¥14–26/1k PAYG) | Authoritative CN/gov/WeChat, 624 ms | Local count |
+
+### Optional Paid / Extra (6)
+
+| Provider | Pricing / Trial | Best For |
+| :--- | :--- | :--- |
+| **[Parallel](https://platform.parallel.ai/)** | **$1/1k** ($5/mo card req.) | High-volume English agents |
+| **[Firecrawl](https://www.firecrawl.dev/app/api-keys)** | 1,000 credits/mo free; $16+/mo | Dynamic scraping & PDF to Markdown |
+| **[Perplexity](https://www.perplexity.ai/settings/api)** | ~$5/1k (paid) | Fastest latency (~0.34 s) |
+| **[Brave Search](https://api-dashboard.search.brave.com/)** | $5/1k (trial card req.) | Independent privacy-focused index |
+| **[Serper](https://serper.dev/)** | ~$1/1k (signup credits) | Google SERP JSON, multi-hop |
+| **[Bocha](https://open.bochaai.com/)** | Console pricing | Chinese AI search & reranking |
+
+**Recommended stacks**: Start with `Linkup + Exa + Tavily` (~**7,500 free searches/mo**) + `Tencent Yuanbao WSA`; add `Parallel`/`Serper` for scale/multi-hop, or pair any search with `Firecrawl` for full Markdown extraction.
 
 ---
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.1
+
+- 将 `docs/comparison.html` 替换为 GitHub 原生可直接渲染的 **[docs/COMPARISON.md](docs/COMPARISON.md)**（含 Mermaid 耗时柱状图、前后对比表、`<details>` 可折叠真实返回结果与公开基准表），点击链接不再进入源码视图。
+- 精简中英双语 `README.md` / `README.en.md` 中的 10 大平台对比表（拆分为「免费主力 4 家 + 可选收费 6 家」精简列），显著提升 GitHub 与移动端阅读体验。
+
 ## v1.0.0
 
 - 首次开源发布 `Precision-Search-Router`，**优先适配 Google Antigravity、同时兼容全类 Agent Harness**（Claude Code / Cursor / Codex / DSH / WorkBuddy / OpenClaw / 通用 `~/.agents/skills`）。
