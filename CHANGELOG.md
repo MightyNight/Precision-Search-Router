@@ -2,8 +2,8 @@
 
 ## v1.0.0
 
-- 首次开源发布 `Precision-Search-Router`，为 AI Agent 提供「默认内置搜索省 Token + 单一触发词 `精准搜索` 内容判定自动分流」统一解决方案。
-- 支持 **10 大主流搜索平台**（全部可选，留空自动排除出路由，不报错不阻塞）：
+- 首次开源发布 `Precision-Search-Router`，**优先适配 Google Antigravity、同时兼容全类 Agent Harness**（Claude Code / Cursor / Codex / DSH / WorkBuddy / OpenClaw / 通用 `~/.agents/skills`）。
+- 完整补全 **10 大搜索平台**的简介、优劣对比表、公开基准参考与组合建议用法（全部可选，留空自动排除出路由，不报错不阻塞）：
   - 免费月度额度主力：Linkup、Exa、Tavily、腾讯云元宝搜索（WSA）
   - 可选收费/补充平台：Parallel、Firecrawl（v2 search）、Perplexity Search API、Brave Search、Serper（Google SERP）、博查（Bocha）
 - 新增零泄密交互式配置向导 `scripts/setup_keys.py`（`getpass` 隐藏粘贴、Windows 直写 `HKCU\Environment` / macOS & Linux 写 `~/.config/precision-search-router/.env` `0600`、可选 `--open` 自动打开官网注册页、支持 `--status` 与一键验活）。
