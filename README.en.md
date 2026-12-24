@@ -11,6 +11,10 @@
 
 An **Antigravity-first, cross-harness** AI Agent web search router: defaults to your built-in search tool to save tokens, and routes explicit **`精准搜索` / precision search** requests across **10 search providers** (4 free-tier core + 6 optional paid/extra providers). **Zero Python dependencies, zero-leak hidden-input key wizard, blank keys auto-disabled, and zero-extra-token balance footer.**
 
+> [!IMPORTANT]
+> **Disabled by default to save tokens and free quotas.**
+> Whenever you are **not satisfied with the default search results** — or want **stronger primary sources and deeper research** — simply send **`精准搜索`** (or ask for a precision search) to trigger a second-pass multi-engine search upgrade.
+
 ---
 
 ## 💡 Why This Project
