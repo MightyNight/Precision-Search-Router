@@ -9,4 +9,5 @@
 - 新增零泄密交互式配置向导 `scripts/setup_keys.py`（`getpass` 隐藏粘贴、Windows 直写 `HKCU\Environment` / macOS & Linux 写 `~/.config/precision-search-router/.env` `0600`、可选 `--open` 自动打开官网注册页、支持 `--status` 与一键验活）。
 - 内置零额外 LLM Token 余额/计次回显（Linkup & Tavily 实时 API、Exa 本地账本扣减、腾讯元宝与其余平台本地月度计次）。
 - 提供面向小白的逐步操作 SOP（中英双语 `docs/SETUP_SOP.md` / `docs/SETUP_SOP.en.md`），附各平台官方直链、费用与绑卡/工作邮箱提示。
+- 新增离线交互式效果对比页 `docs/comparison.html`（内置 `search_web` vs 腾讯元宝 / Exa / Linkup / Tavily 真实实测对比、耗时柱状图与中英筛选）。
 - 提供跨 Harness 自动识别安装脚本（`install.ps1` / `install.sh` / `install.bat`）、全局触发规则模板（`rules/default-web-search.md`）、GitHub Actions 自动发版流水线与在线更新检测（`notify` 模式）。

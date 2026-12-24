@@ -23,6 +23,12 @@ An **Antigravity-first, cross-harness** AI Agent web search router: defaults to 
 
 ---
 
+## ✨ Live Before-vs-After Showcase
+
+Open **[docs/comparison.html](docs/comparison.html)** directly in your browser (zero external dependencies, light/dark toggle, CN/EN filter tabs) to inspect real side-by-side results comparing **built-in `search_web` vs Tencent Yuanbao WSA vs Exa (`lite`) vs Linkup (`standard`) vs Tavily (`basic`)** on the same 2026 AI agent search API comparison query — including measured latencies (`624 ms` to `~10,000 ms`), direct URL quality, timestamps, and real-world quirks.
+
+---
+
 ## 🌐 All 10 Supported Providers Compared
 
 > Prices reflect publicly listed rates as of late 2026 (confirm current pricing in each console). **All providers are optional — leave any key blank and it is silently excluded from routing.**

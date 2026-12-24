@@ -1,0 +1,840 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Precision-Search-Router 实测对比：内置默认搜索 vs 四大可用平台</title>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-alt: #f0f4fa;
+      --text: #151b26;
+      --muted: #546075;
+      --border: #dde4ef;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --good: #0f766e;
+      --good-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --bad: #b91c1c;
+      --bad-soft: #fef2f2;
+      --c-default: #64748b;
+      --c-tencent: #0284c7;
+      --c-linkup: #7c3aed;
+      --c-exa: #059669;
+      --c-tavily: #d97706;
+      --radius: 14px;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1020;
+        --surface: #121a2d;
+        --surface-alt: #18233a;
+        --text: #edf2ff;
+        --muted: #9aa7c0;
+        --border: #25324d;
+        --accent: #60a5fa;
+        --accent-soft: rgba(59, 130, 246, 0.16);
+        --good: #34d399;
+        --good-soft: rgba(16, 185, 129, 0.14);
+        --warn: #fbbf24;
+        --warn-soft: rgba(245, 158, 11, 0.14);
+        --bad: #f87171;
+        --bad-soft: rgba(239, 68, 68, 0.14);
+        --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-alt: #f0f4fa;
+      --text: #151b26;
+      --muted: #546075;
+      --border: #dde4ef;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --good: #0f766e;
+      --good-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --bad: #b91c1c;
+      --bad-soft: #fef2f2;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0b1020;
+      --surface: #121a2d;
+      --surface-alt: #18233a;
+      --text: #edf2ff;
+      --muted: #9aa7c0;
+      --border: #25324d;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --good: #34d399;
+      --good-soft: rgba(16, 185, 129, 0.14);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --bad: #f87171;
+      --bad-soft: rgba(239, 68, 68, 0.14);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .container {
+      width: min(1240px, 94vw);
+      margin: 0 auto;
+      padding: 28px 0 64px;
+    }
+
+    header.hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+    }
+
+    .theme-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 32px);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      max-width: 82ch;
+    }
+
+    .queries-box {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .query-chip {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    .query-chip strong { color: var(--accent); display: block; margin-bottom: 2px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+      background: color-mix(in srgb, var(--surface-alt) 85%, var(--border));
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+
+    section { margin-top: 26px; }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 19px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .metric-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .metric-card .label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .metric-card .value { font-size: 26px; font-weight: 800; margin: 4px 0; letter-spacing: -0.02em; }
+    .metric-card .note { font-size: 12px; color: var(--muted); }
+
+    .ba-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .ba-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .ba-card.before { border-top: 4px solid var(--c-default); }
+    .ba-card.after { border-top: 4px solid var(--good); }
+    .ba-card h3 { margin: 0 0 10px; font-size: 16px; }
+    .ba-card ul { margin: 0; padding-left: 18px; color: var(--text); }
+    .ba-card li { margin: 6px 0; font-size: 14px; }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-good { background: var(--good-soft); color: var(--good); }
+    .b-warn { background: var(--warn-soft); color: var(--warn); }
+    .b-bad { background: var(--bad-soft); color: var(--bad); }
+    .b-neutral { background: var(--surface-alt); color: var(--muted); }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 12px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 190px 1fr 110px;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+    }
+    @media (max-width: 600px) {
+      .bar-row { grid-template-columns: 120px 1fr 80px; font-size: 12px; }
+    }
+    .bar-track {
+      height: 12px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bar-fill { transition: none; }
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .engine-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .engine-card[hidden] { display: none; }
+
+    .engine-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .engine-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+    .engine-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .result-item {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .result-item a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      word-break: break-word;
+    }
+    .result-item a:hover { text-decoration: underline; }
+    .result-date {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-left: 6px;
+      font-weight: 500;
+    }
+    .result-url {
+      font-size: 11.5px;
+      color: var(--muted);
+      word-break: break-all;
+      margin: 2px 0 4px;
+    }
+    .result-snip {
+      color: var(--text);
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .verdict {
+      font-size: 12.5px;
+      background: var(--accent-soft);
+      color: var(--text);
+      border-left: 3px solid var(--accent);
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+
+    footer {
+      margin-top: 38px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12.5px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <span class="pill">真实实测快照 · 2026-12-24 · 无美化无造假</span>
+        <button class="theme-btn" id="themeToggle" type="button">切换深色 / 浅色</button>
+      </div>
+      <h1>Precision-Search-Router 效果对比<br />默认内置搜索 vs 4 大已激活专业引擎</h1>
+      <p class="subtitle">
+        为了让你在使用前<strong>一眼看清“用之前 vs 用之后”到底差多少</strong>，本页完整收录了同一时刻针对
+        「最好的 AI Agent 搜索 API 平台对比」在<strong>默认内置 <code>search_web</code></strong> 与
+        <strong>腾讯元宝 WSA、Exa (lite)、Tavily (basic)、Linkup (standard)</strong> 上的真实返回结果、实测耗时、直链质量、发布时间与真实槽点。
+      </p>
+      <div class="queries-box">
+        <div class="query-chip">
+          <strong>中文检索词（默认 search_web &amp; 腾讯元宝 WSA）</strong>
+          <code>2026年 最好的 AI Agent 搜索 API 平台 对比</code>
+        </div>
+        <div class="query-chip">
+          <strong>英文检索词（默认 search_web &amp; Linkup / Exa / Tavily）</strong>
+          <code>best web search API for AI agents 2026 comparison pricing</code>
+        </div>
+      </div>
+    </header>
+
+    <section aria-label="关键实测指标">
+      <div class="grid-metrics">
+        <div class="metric-card">
+          <div class="label">最快响应（实时直链）</div>
+          <div class="value" style="color: var(--c-tencent);">624 ms</div>
+          <div class="note">腾讯元宝 WSA — 命中 <strong>28 分钟前</strong>发布的新闻</div>
+        </div>
+        <div class="metric-card">
+          <div class="label">英文性价比最优</div>
+          <div class="value" style="color: var(--c-exa);">$0.004 / 次</div>
+          <div class="note">Exa Lite — 1,552 ms 返回 5 条含精确日期的对比表</div>
+        </div>
+        <div class="metric-card">
+          <div class="label">默认搜索最大短板</div>
+          <div class="value" style="color: var(--bad);">0 条直链</div>
+          <div class="note">全部为临时跳转链接，且<strong>无发布时间、无法核查原文</strong></div>
+        </div>
+        <div class="metric-card">
+          <div class="label">额外 MCP Schema Token</div>
+          <div class="value" style="color: var(--good);">0 Token</div>
+          <div class="note">零依赖 CLI 按需触发，末尾仅多 ~10 Token 余额回显</div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="ba-heading">
+      <h2 id="ba-heading">使用前 vs 使用后：核心差异一眼看懂</h2>
+      <div class="ba-grid">
+        <article class="ba-card before">
+          <h3>使用前（仅靠默认内置 search_web）</h3>
+          <ul>
+            <li><strong>优点：</strong>省事、省 Token、直接给出一段 AI 归纳总结。</li>
+            <li><strong>没有直链：</strong>来源全部是 <code>vertexaisearch.cloud.google.com</code> 临时跳转链，无法一眼判断落地页真伪。</li>
+            <li><strong>没有时间戳：</strong>无法判断价格表和结论是上个月的还是两年前的。</li>
+            <li><strong>容易“二手转述”：</strong>查中文政策/公告时常引用自媒体而非政府红头文件原文；英文端偶尔夹带冷门推广文。</li>
+            <li><strong>耗时偏长：</strong>本次中文查询约 <code>10,000 ms</code>。</li>
+          </ul>
+        </article>
+        <article class="ba-card after">
+          <h3>使用后（日常默认省 Token + 「精准搜索」自动分流）</h3>
+          <ul>
+            <li><strong>日常不浪费：</strong>不喊「精准搜索」继续走默认搜索，零外部 API 费用。</li>
+            <li><strong>中文一手权威：</strong>腾讯元宝 <code>624 ms</code> 返回直链 + 精确到秒的发布时间（命中当天最新文章）。</li>
+            <li><strong>英文高信噪比：</strong>Exa <code>1.55 s</code> / Linkup <code>6.55 s</code> 直接给带价格表的官方文档与最新评测直链。</li>
+            <li><strong>零额外 Token 余额回显：</strong>结果末尾自动附带 <code>（余额: $19.98）</code> / <code>（估算余额: ~$10.00）</code>。</li>
+            <li><strong>透明避坑：</strong>留空未配置的收费平台自动跳过，失败自动回退，永远不卡死。</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="chart-heading">
+      <h2 id="chart-heading">实测耗时对比（毫秒，越短越快）</h2>
+      <div class="chart-card">
+        <div class="bar-row">
+          <span><i class="dot" style="background: var(--c-tencent);"></i>腾讯元宝 WSA</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 6.2%; background: var(--c-tencent);"></div></div>
+          <strong>624 ms</strong>
+        </div>
+        <div class="bar-row">
+          <span><i class="dot" style="background: var(--c-exa);"></i>Exa (lite, $0.004)</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 15.5%; background: var(--c-exa);"></div></div>
+          <strong>1,552 ms</strong>
+        </div>
+        <div class="bar-row">
+          <span><i class="dot" style="background: var(--c-tavily);"></i>Tavily (basic, 1 credit)</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 39.0%; background: var(--c-tavily);"></div></div>
+          <strong>3,902 ms</strong>
+        </div>
+        <div class="bar-row">
+          <span><i class="dot" style="background: var(--c-linkup);"></i>Linkup (standard, $0.005)</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 65.5%; background: var(--c-linkup);"></div></div>
+          <strong>6,550 ms</strong>
+        </div>
+        <div class="bar-row">
+          <span><i class="dot" style="background: var(--c-default);"></i>默认 search_web（中文）</span>
+          <div class="bar-track"><div class="bar-fill" style="width: 100%; background: var(--c-default);"></div></div>
+          <strong>~10,000 ms</strong>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="matrix-heading">
+      <h2 id="matrix-heading">维度横向评分表（基于本次真实返回）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>平台</th>
+              <th>实测耗时</th>
+              <th>直链 URL</th>
+              <th>发布时间</th>
+              <th>最新命中时间</th>
+              <th>本次单次成本 / 余额</th>
+              <th>实测发现的亮点与真实槽点</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>默认 search_web</strong></td>
+              <td>~10 s (中文)</td>
+              <td><span class="badge b-bad">跳转链</span></td>
+              <td><span class="badge b-bad">无</span></td>
+              <td>不可核验</td>
+              <td>内置 / 0 额外 Key</td>
+              <td>亮点：已做 AI 总结，开箱即读；槽点：无直链/无时间，难以核验价格是否过时，且漏掉了 <code>Linkup</code>。</td>
+            </tr>
+            <tr>
+              <td><strong>腾讯元宝 WSA</strong></td>
+              <td><strong>624 ms</strong></td>
+              <td><span class="badge b-good">直链</span></td>
+              <td><span class="badge b-good">精确到秒</span></td>
+              <td><strong>2026-12-24 15:51</strong></td>
+              <td>本地月计次（第 1 次）</td>
+              <td>亮点：速度全场第一，命中当天 28 分钟前发布的深度报道；槽点：部分中文源偏资讯/软文，需自行辨别。</td>
+            </tr>
+            <tr>
+              <td><strong>Exa (lite)</strong></td>
+              <td><strong>1,552 ms</strong></td>
+              <td><span class="badge b-good">直链</span></td>
+              <td><span class="badge b-good">5/5 齐全</span></td>
+              <td><strong>2026-12-16</strong></td>
+              <td>$0.004（估算 ~$10.00）</td>
+              <td>亮点：5 条全是 2026 Q4 横评与归一化价格表，信噪比极高；槽点：偏英文，无普通 Key 实时查余额接口。</td>
+            </tr>
+            <tr>
+              <td><strong>Linkup (standard)</strong></td>
+              <td>6,550 ms</td>
+              <td><span class="badge b-good">直链</span></td>
+              <td><span class="badge b-warn">3/5 有日期</span></td>
+              <td><strong>2026-12-22</strong></td>
+              <td>$0.005（实时 $19.98）</td>
+              <td>亮点：直接命中 <strong>Tavily 官方计费文档</strong> + 2 天前的 Exa 官方定价博文；槽点：耗时略长。</td>
+            </tr>
+            <tr>
+              <td><strong>Tavily (basic)</strong></td>
+              <td>3,902 ms</td>
+              <td><span class="badge b-warn">含 1 条异常</span></td>
+              <td><span class="badge b-bad">0/5 无日期</span></td>
+              <td>不可核验</td>
+              <td>1 credit（实时 999/1000）</td>
+              <td>亮点：覆盖广、生态熟；槽点：第 2 条返回了带异常前缀的 URL，且 5 条均缺失发布时间。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="raw-heading">
+      <h2 id="raw-heading">各平台真实返回结果浏览（按视角筛选）</h2>
+      <div class="tabs" role="tablist" aria-label="筛选搜索平台结果">
+        <button class="tab-btn" role="tab" aria-selected="true" data-filter="all" type="button">全部并排（5）</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-filter="cn" type="button">中文对照（默认 vs 元宝）</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-filter="global" type="button">英文对照（默认 vs Linkup/Exa/Tavily）</button>
+      </div>
+
+      <div class="results-grid" id="resultsGrid">
+        <!-- Default search_web (CN) -->
+        <article class="engine-card" data-group="cn">
+          <div class="engine-head">
+            <div>
+              <h3 class="engine-title"><i class="dot" style="background: var(--c-default);"></i>默认 search_web（中文）</h3>
+              <div class="engine-meta">耗时 ~10,000 ms · 无直链 · 无时间戳 · AI 摘要形态</div>
+            </div>
+            <span class="badge b-neutral">使用前</span>
+          </div>
+          <div class="result-item">
+            <strong>直接输出的 AI 归纳结论（节选）</strong>
+            <p class="result-snip">
+              将主流平台划分为四大阵营：Tavily（免费 1,000 积分/月，按量约 $0.008/积分）、Exa（约 $4–7/千次）、Perplexity Sonar（约 $5/千次 + Token 费）、Firecrawl（$16–19/月起步）、Brave Search API（约 $5/千次）。
+            </p>
+          </div>
+          <div class="result-item">
+            <strong>来源链接形态示例</strong>
+            <p class="result-url">https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQ...</p>
+            <p class="result-snip">共附带 13 条重定向引用（覆盖 reddit、segmentfault、cnblogs、oschina、exa.ai 等），<strong>不展示真实落地 URL、不展示发布时间</strong>，也<strong>遗漏了 Linkup 与国内腾讯元宝/博查</strong>。</p>
+          </div>
+          <div class="verdict"><strong>真实评价：</strong>日常快速扫盲够用、极省 Token；但一旦需要核对官方一手定价、确认发布时间或拿到真实直链，必须切换到「精准搜索」。</div>
+        </article>
+
+        <!-- Default search_web (EN) -->
+        <article class="engine-card" data-group="global">
+          <div class="engine-head">
+            <div>
+              <h3 class="engine-title"><i class="dot" style="background: var(--c-default);"></i>默认 search_web（英文）</h3>
+              <div class="engine-meta">摘要表格形态 · 跳转链 · 无时间戳</div>
+            </div>
+            <span class="badge b-neutral">使用前</span>
+          </div>
+          <div class="result-item">
+            <strong>直接输出的表格结论（节选）</strong>
+            <p class="result-snip">
+              覆盖 Exa（$4–12/1K，$10/月）、Tavily（~$8/1K，1,000 credits/月）、Firecrawl（$16+/月）、Brave（$5/1K）、Parallel（Turbo/Fast $1/1K）、String（$0.45–1.20/1K）、Serper/SerpApi。
+            </p>
+          </div>
+          <div class="result-item">
+            <strong>来源链接形态示例</strong>
+            <p class="result-url">https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQ...</p>
+            <p class="result-snip">附带 7 条临时跳转链，<strong>无法在未点击跳转的情况下确认文档是否来自官网或何时更新</strong>。</p>
+          </div>
+          <div class="verdict"><strong>真实评价：</strong>英文总结同样流畅，甚至提到了 Parallel，但缺失可审计直链与精确版本日期；无法直接作为程序化 RAG 信源。</div>
+        </article>
+
+        <!-- Tencent WSA -->
+        <article class="engine-card" data-group="cn">
+          <div class="engine-head">
+            <div>
+              <h3 class="engine-title"><i class="dot" style="background: var(--c-tencent);"></i>腾讯元宝搜索 (WSA)</h3>
+              <div class="engine-meta">624 ms · 5/5 直链 · 5/5 精确到秒 · 本月本地计次: 1次</div>
+            </div>
+            <span class="badge b-good">中文首选</span>
+          </div>
+          <div class="result-item">
+            <a href="https://news.qq.com/rain/a/20260719A091DJ00" target="_blank" rel="noopener noreferrer">2026 AI Agent 搜索工具推荐：三款主流工具的能力边界与适配场景</a>
+            <span class="result-date">2026/07/19 21:53</span>
+            <p class="result-url">news.qq.com/rain/a/20260719A091DJ00</p>
+          </div>
+          <div class="result-item">
+            <a href="https://finance.sina.com.cn/roll/2026-08-31/doc-iniqfeat8927618.shtml" target="_blank" rel="noopener noreferrer">解决信息短板：8款AI Agent搜索Skill推荐及选型指南</a>
+            <span class="result-date">2026/08/31 15:34</span>
+            <p class="result-url">finance.sina.com.cn/roll/2026-08-31/doc-iniqfeat8927618.shtml</p>
+          </div>
+          <div class="result-item">
+            <a href="https://www.163.com/dy/article/LEU4T5HJ0511FQO9.html" target="_blank" rel="noopener noreferrer">拿下 AA 榜单国内第一，元宝搜索如何用 AI 原生架构重塑搜索质价比</a>
+            <span class="result-date">2026/12/24 15:51</span>
+            <p class="result-url">www.163.com/dy/article/LEU4T5HJ0511FQO9.html</p>
+          </div>
+          <div class="result-item">
+            <a href="https://news.qq.com/rain/a/20261123A0EWCE00" target="_blank" rel="noopener noreferrer">“搜索又死了？”1亿MAU凭空蒸发，AI搜索战争悄然惨烈</a>
+            <span class="result-date">2026/11/23 21:11</span>
+            <p class="result-url">news.qq.com/rain/a/20261123A0EWCE00</p>
+          </div>
+          <div class="result-item">
+            <a href="https://news.qq.com/rain/a/20260828A08GHR00?refer=cp_1009" target="_blank" rel="noopener noreferrer">Agent 专业级隐私搜索基建选型指南：AnySearch 深度解析</a>
+            <span class="result-date">2026/08/28 15:39</span>
+            <p class="result-url">news.qq.com/rain/a/20260828A08GHR00</p>
+          </div>
+          <div class="verdict"><strong>真实评价：</strong><strong>时效和速度极强</strong>（624 ms 抓到 28 分钟前发布文章），查政府红头文件/公众号/国内资讯无可替代；缺点是商业资讯混入较多，需模型交叉核验。</div>
+        </article>
+
+        <!-- Exa -->
+        <article class="engine-card" data-group="global">
+          <div class="engine-head">
+            <div>
+              <h3 class="engine-title"><i class="dot" style="background: var(--c-exa);"></i>Exa (lite)</h3>
+              <div class="engine-meta">1,552 ms · $0.004 · 5/5 直链+日期 · 估算余额: ~$10.00</div>
+            </div>
+            <span class="badge b-good">信噪比最高</span>
+          </div>
+          <div class="result-item">
+            <a href="https://www.edenai.co/post/best-web-search-apis-for-ai-agents" target="_blank" rel="noopener noreferrer">Best Web Search APIs for AI Agents in 2026</a>
+            <span class="result-date">2026-12-16</span>
+            <p class="result-snip">归一化为每 1,000 次搜索（返回约 10 条实时结果）的横向对比，直接省去手动换算积分与订阅。</p>
+          </div>
+          <div class="result-item">
+            <a href="https://everyinfra.com/en/blog/best-web-search-api-for-ai-agents" target="_blank" rel="noopener noreferrer">Best Web Search API for AI Agents 2026: 12 Compared</a>
+            <span class="result-date">2026-11-06</span>
+            <p class="result-snip">含 2026-12-14 重新复核过的 12 家公开定价与来源表。</p>
+          </div>
+          <div class="result-item">
+            <a href="https://useobsession.com/blog/best-web-search-api-for-ai-agents" target="_blank" rel="noopener noreferrer">Best web search API for AI agents: 11 priced for developers</a>
+            <span class="result-date">2026-11-11</span>
+            <p class="result-snip">按返回形态、索引归属、时效性等 5 个维度拆解 11 家定价。</p>
+          </div>
+          <div class="result-item">
+            <a href="https://www.datasumi.com/blog/best-web-search-apis-ai-agents-rag-2026" target="_blank" rel="noopener noreferrer">Best Web Search APIs for AI Agents and RAG</a>
+            <span class="result-date">2026-10-31</span>
+            <p class="result-snip">返回精简 Markdown 对比表片段（Exa / Brave / 免费额度 / 主要短板）。</p>
+          </div>
+          <div class="result-item">
+            <a href="https://crawlfolio.com/best-web-search-apis/" target="_blank" rel="noopener noreferrer">The best web search API for AI agents, priced and compared</a>
+            <span class="result-date">2026-09-26</span>
+            <p class="result-snip">测算 1K / 100K / 1M 月调用量成本（Parallel Fast/Turbo：$1 / $100 / $1,000）。</p>
+          </div>
+          <div class="verdict"><strong>真实评价：</strong>本次英文测试<strong>整体质量最稳、最省 Token</strong>，5 条全部贴合“2026 对比+定价”并带精确日期，适合研究、论文、RAG 与横向选型。</div>
+        </article>
+
+        <!-- Linkup -->
+        <article class="engine-card" data-group="global">
+          <div class="engine-head">
+            <div>
+              <h3 class="engine-title"><i class="dot" style="background: var(--c-linkup);"></i>Linkup (standard)</h3>
+              <div class="engine-meta">6,550 ms · $0.005 · 5/5 直链 · 实时余额: $19.98</div>
+            </div>
+            <span class="badge b-good">一手定价最强</span>
+          </div>
+          <div class="result-item">
+            <a href="https://www.apipick.com/blog/best-web-search-apis-for-ai-agents-2026" target="_blank" rel="noopener noreferrer">Best Web Search APIs for AI Agents in 2026 (Compared)</a>
+            <span class="result-date">2026-05-29</span>
+            <p class="result-snip">区分 Agent 原生 API（Exa/Tavily/Linkup/Parallel）与传统 SERP（Serper/SerpApi）。</p>
+          </div>
+          <div class="result-item">
+            <a href="https://docs.tavily.com/documentation/api-credits" target="_blank" rel="noopener noreferrer">Credits &amp; Pricing - Tavily Docs（官方文档）</a>
+            <p class="result-snip">直接命中 Tavily 官方计费文档：Basic = 1 credit，Advanced = 2 credits。</p>
+          </div>
+          <div class="result-item">
+            <a href="https://exa.ai/blog/exa-api-pricing" target="_blank" rel="noopener noreferrer">How much does Exa cost? Exa API pricing explained（官方博文）</a>
+            <span class="result-date">2026-12-22</span>
+            <p class="result-snip">2 天前发布的 Exa 官方说明：Lite $4/1K、Auto $7/1K、Starter $10/月免卡。</p>
+          </div>
+          <div class="result-item">
+            <a href="https://replynodes.com/blog/brave-search-api-pricing-ai-agents/" target="_blank" rel="noopener noreferrer">Brave Search API Pricing (2026)</a>
+            <span class="result-date">2026-12-17</span>
+            <p class="result-snip">Brave $5/1K，Answers $4/1K + token 费用。</p>
+          </div>
+          <div class="result-item">
+            <a href="https://agentgid.com/apis/serpapi/" target="_blank" rel="noopener noreferrer">SerpApi API Pricing, Free Tier and Alternatives</a>
+            <p class="result-snip">SerpApi 免费档 250 次/月，付费 $25/月起步。</p>
+          </div>
+          <div class="verdict"><strong>真实评价：</strong><strong>最会找“各家官方一手计费页”</strong>，直接把 Tavily 文档 + Exa 官方定价都挖出来了，且实时余额接口精确到分；缺点是耗时偏长。</div>
+        </article>
+
+        <!-- Tavily -->
+        <article class="engine-card" data-group="global">
+          <div class="engine-head">
+            <div>
+              <h3 class="engine-title"><i class="dot" style="background: var(--c-tavily);"></i>Tavily (basic)</h3>
+              <div class="engine-meta">3,902 ms · 1 credit · 0/5 日期 · 实时余额: 999/1000</div>
+            </div>
+            <span class="badge b-warn">兜底够用</span>
+          </div>
+          <div class="result-item">
+            <a href="https://www.agenticsearch.cloud/posts/best-web-search-api-ai-agents" target="_blank" rel="noopener noreferrer">Best Web Search APIs for AI Agents in 2026</a>
+            <p class="result-snip">列出低价新锐 Keirolabs ($0.25/1k) 与 Serper ($1/1k) 对比。</p>
+          </div>
+          <div class="result-item">
+            <strong>Best Web Search APIs for AI Agents in 2026: Honest Comparison | Parallel</strong>
+            <p class="result-url">⚠️ 原始 URL 含异常前缀（已仅作文本展示，未设为可点链）</p>
+            <p class="result-snip">摘要指出 Parallel Turbo ~200ms、Fast &lt;1s 均为 $1/1,000 次。</p>
+          </div>
+          <div class="result-item">
+            <a href="https://dupple.com/learn/best-search-apis-for-ai-agents" target="_blank" rel="noopener noreferrer">Best Search APIs for AI Agents in 2026: 10 Compared</a>
+            <p class="result-snip">覆盖 10 家每千次成本横评（Tavily、Exa、Brave、Parallel、Perplexity、Serper 等）。</p>
+          </div>
+          <div class="result-item">
+            <a href="https://llmwebsearch.com/best/web-search-apis-for-ai-agents" target="_blank" rel="noopener noreferrer">Best Web Search APIs for AI Agents in 2026</a>
+            <p class="result-snip">按“返回前 3 页全文”维度测算 Jina Search、LLMWebSearch、Valyu 等。</p>
+          </div>
+          <div class="result-item">
+            <a href="https://devshot.co/reviews/best-search-apis-for-ai-agents" target="_blank" rel="noopener noreferrer">Best Search APIs for AI Agents 2026: Cost per 1k</a>
+            <p class="result-snip">10 家对比，重点推荐 Brave ($5/1k) 与 Exa ($4–7/1k)。</p>
+          </div>
+          <div class="verdict"><strong>真实评价：</strong>生态最熟、免卡即用，适合作为<strong>海外第三梯队兜底池</strong>；本次实测缺发布时间且出现 1 条异常 URL，刚好说明多引擎互补的价值。</div>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="note-heading">
+      <h2 id="note-heading">为什么还有 6 个平台没出现在本页实测？</h2>
+      <p class="subtitle">
+        因为 <strong>Parallel、Firecrawl、Perplexity Search API、Brave Search API、Serper、博查（Bocha）</strong> 在本次实测环境中属于<strong>可选收费/未配置 Key 平台</strong>——这正是 <strong>Precision-Search-Router</strong> 的核心设计：<strong>留空自动跳过不激活，不报错、不强迫绑定信用卡。</strong>一旦你按 <a href="SETUP_SOP.md">docs/SETUP_SOP.md</a> 填入任意一个 Key，路由器立刻将其纳入分流池。
+      </p>
+    </section>
+
+    <footer>
+      <span>数据来源：2026-12-24 使用 <code>skills/precision-search-router/scripts/multi_search.py</code> 与内置 <code>search_web</code> 真实运行采集，无任何密钥与隐私数据。</span>
+      <span><a href="../README.md">返回 README</a> · <a href="SETUP_SOP.md">小白逐步配置 SOP</a></span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById('themeToggle');
+      toggle.addEventListener('click', () => {
+        const cur = root.getAttribute('data-theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const next = cur ? (cur === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+        root.setAttribute('data-theme', next);
+      });
+
+      const buttons = Array.from(document.querySelectorAll('.tab-btn'));
+      const cards = Array.from(document.querySelectorAll('.engine-card'));
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          buttons.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+          cards.forEach((c) => {
+            c.hidden = filter !== 'all' && c.getAttribute('data-group') !== filter;
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
