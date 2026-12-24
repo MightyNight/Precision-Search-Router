@@ -1,0 +1,14 @@
+node_modules/
+.data/
+dist/
+*.log
+temp_*
+*.bak
+.env
+.env.*
+!.env.example
+.quota_cache.json
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
