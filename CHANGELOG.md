@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.2
+
+- 补充中英双语 `README.md` / `README.en.md` 的项目背景与创作初衷（源自刘润直播海外搜索工具分享与腾讯元宝搜索公众号文章启发，聚焦商业计划、汇报报告与世界知识学习的信源质量提升）。
+
 ## v1.0.1
 
 - 将 `docs/comparison.html` 替换为 GitHub 原生可直接渲染的 **[docs/COMPARISON.md](docs/COMPARISON.md)**（含 Mermaid 耗时柱状图、前后对比表、`<details>` 可折叠真实返回结果与公开基准表），点击链接不再进入源码视图。

@@ -15,6 +15,9 @@ An **Antigravity-first, cross-harness** AI Agent web search router: defaults to 
 
 ## 💡 Why This Project
 
+The idea grew from a simple pairing: hearing several overseas AI search tools mentioned on **Liu Run's livestream**, and reading a WeChat article introducing **Tencent Yuanbao Search**. That sparked the thought of **combining the best Chinese and global search engines in one workflow** — upgrading source quality, traceability, and final output quality.
+
+Whether you are drafting **business plans, executive reports, or market research**, or simply **expanding your learning of global knowledge**, better primary sources directly raise the credibility and depth of every answer. Along the way, this project also solves three practical engineering pain points:
 1. **Always-on search MCP servers burn context tokens**: loading 3–5 search tool schemas every turn and dumping full scraped bodies wastes tokens fast.
 2. **No single engine wins everywhere**: Tencent Yuanbao leads authoritative Chinese/gov sources, Exa excels at semantic/paper recall, Linkup shines on structured/compliant search, Serper excels at multi-hop Google SERPs, and Firecrawl dominates scraping/Markdown.
 3. **API key hygiene is painful for beginners**: pasting keys into chats, `.env` files, or plain `setx` commands leaks secrets into logs and shell history.
